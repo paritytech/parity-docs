@@ -34,6 +34,8 @@ Download the pre-built `polkadot-omni-node` binary from the [Polkadot SDK releas
     sudo mv polkadot-omni-node /usr/local/bin/
     ```
 
+On Linux ARM64, download `polkadot-omni-node-aarch64-unknown-linux-gnu` instead.
+
 Alternatively, you can install from source using `cargo`:
 
 !!! note
@@ -252,7 +254,6 @@ Without a subcommand, `polkadot-omni-node` starts a node. The following subcomma
 | `revert` | Reverts the chain to a previous state. |
 | `purge-chain` | Removes the whole chain database. |
 | `benchmark` | Benchmarking subcommands. The `pallet` and `storage` benchmarks require a build with the `runtime-benchmarks` feature. |
-| `build-spec` | Deprecated. Use `chain-spec-builder` instead. |
 
 ### Chain Selection
 
@@ -290,7 +291,7 @@ Use the following flags to run the node as a collator that authors parachain blo
 | `--no-dht-bootnode` | `false` | Does not advertise the node as a parachain bootnode on the relay chain DHT. |
 | `--no-dht-bootnode-discovery` | `false` | Does not discover parachain bootnodes through the relay chain DHT. |
 
-At the `{{dependencies.repositories.polkadot_sdk.version}}` release, the deprecated `--experimental-use-slot-based` flag is still accepted. Use `--authoring slot-based` instead.
+The `{{dependencies.repositories.polkadot_sdk.version}}` release removed the deprecated `--experimental-use-slot-based` flag, and the node exits with an error if you pass it. Use `--authoring slot-based` instead.
 
 [Run a Collator](/nodes/run-a-collator.md) shows these flags in a complete collator setup.
 
@@ -310,6 +311,8 @@ The Omni Node accepts the standard Polkadot SDK node flags from `sc-cli`. The fo
 | `--bootnodes INSERT_MULTIADDRS` | None | Additional boot nodes to connect to. |
 | `--sync INSERT_MODE` | `full` | Sync mode: `full`, `fast`, `fast-unsafe`, or `warp`. |
 | `-l`, `--log INSERT_PATTERN` | `info` | Log filter, for example `--log info,parachain=debug`. |
+| `--light-request-execution-timeout-ms INSERT_MILLISECONDS` | `3000` | Time limit for a single runtime call that serves a light client request. Calls that exceed it are interrupted and answered with an empty proof. `0` disables the limit. |
+| `--light-request-call-workers INSERT_COUNT` | Half the CPU cores, at most `4` | Number of light client call requests the node executes in parallel. Each worker can use about 128 MiB of memory. |
 
 ### Statement Store Flags
 

@@ -62,7 +62,7 @@ The account ID passed to these functions must be the same bytes the node extract
 | `--statement-store-max-total-size` | `2147483648` (2 GiB) | Maximum total data size, in bytes, before evicting lower-priority statements. |
 | `--statement-store-purge-after-sec` | `172800` (48 hours) | Seconds during which a removed statement cannot be added back. |
 
-With the store enabled, the node serves `statement_submit`, which takes a SCALE-encoded statement, and the `statement_subscribeStatement` subscription, which takes a topic filter. For more on Omni Node, see [Polkadot Omni Node](/tools/omninode.md).
+With the store enabled, the node serves `statement_submit`, which takes a SCALE-encoded statement and rejects statements without topics as invalid, and the `statement_subscribeStatement` subscription, which takes a topic filter. For more on Omni Node, see [Polkadot Omni Node](/tools/omninode.md).
 
 If you build your own node instead of using Omni Node, wire `sc-statement-store` and the `sc-network-statement` gossip handler into your service. Omni Node's [`statement_store.rs`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/polkadot-omni-node/lib/src/common/statement_store.rs) is a working reference.
 

@@ -41,7 +41,7 @@ When a contract calls an address, `pallet-revive` first checks the built-in prec
 
 ### Address Matching
 
-Each precompile declares where it lives with the [`AddressMatcher`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/precompiles.rs#L70-L102) constant `MATCHER`. The matcher takes a non-zero `u16` that is written big endian into bytes 16 and 17 of the 20-byte address. Bytes 18 and 19 are reserved for the built-in precompiles, so runtime precompiles cannot collide with them. The two variants are:
+Each precompile declares where it lives with the [`AddressMatcher`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/precompiles.rs#L70-L103) constant `MATCHER`. The matcher takes a non-zero `u16` that is written big endian into bytes 16 and 17 of the 20-byte address. Bytes 18 and 19 are reserved for the built-in precompiles, so runtime precompiles cannot collide with them. The two variants are:
 
 - **`AddressMatcher::Fixed(n)`**: The precompile answers at a single address, with all other bytes set to zero. For example, the XCM precompile uses `Fixed(10)`, which is `0x000A` in bytes 16 and 17 and gives the address `0x00000000000000000000000000000000000a0000`.
 - **`AddressMatcher::Prefix(n)`**: The precompile answers at every address that has `n` in bytes 16 and 17 and zeros in bytes 4 to 15. The first four bytes are free, so the precompile can read data from them. The ERC-20 precompile uses this to encode a `u32` asset ID in the first four bytes of the address.
@@ -56,7 +56,7 @@ Your code receives the decoded call as a Rust enum and must return the ABI-encod
 
 ### Errors
 
-A precompile returns an [`Error`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/precompiles.rs#L114-L130), which maps to Solidity behavior as follows:
+A precompile returns an [`Error`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/precompiles.rs#L115-L131), which maps to Solidity behavior as follows:
 
 - **`Error::Revert`**: Reverts with an ABI-encoded `Error(string)` message, the same as `revert("message")` in Solidity. Callers can catch it with `try`/`catch Error(string memory)`.
 - **`Error::Panic`**: Reverts with an ABI-encoded `Panic(uint256)` code from a `PanicKind`, such as `PanicKind::UnderOverflow`.
@@ -136,7 +136,7 @@ Choose a matcher value that no other precompile in your runtime uses. For exampl
 
 ### Implement the Precompile Trait
 
-Implement [`Precompile`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/precompiles.rs#L157-L238) for a type that is generic over the runtime. The `sol!` macro reads the interface file relative to the crate root and generates the `IExample` module, including the `IExampleCalls` enum:
+Implement [`Precompile`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/precompiles.rs#L162-L243) for a type that is generic over the runtime. The `sol!` macro reads the interface file relative to the crate root and generates the `IExample` module, including the `IExampleCalls` enum:
 
 ```rust title="example-precompile/src/lib.rs"
 #![cfg_attr(not(feature = "std"), no_std)]
@@ -224,7 +224,7 @@ The example uses the following parts of the environment:
 - **`env.is_read_only()`**: Returns `true` inside a static call, such as a call to a `view` function. The ERC-20, XCM, and vesting precompiles reject state-changing calls in this case with `StateChangeDenied`.
 - **`env.is_delegate_call()`**: Returns `true` when a contract reaches the precompile through `delegatecall`. Precompiles that act on behalf of the caller reject this with `PrecompileDelegateDenied`.
 
-Other methods on the environment, defined by the [`PrecompileExt`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/exec.rs#L323) trait (exported as `Ext`), include `to_account_id` to convert an `H160` address to an account ID, `balance_of`, `block_number`, `now`, and `deposit_event` to emit an Ethereum log. When you emit a log, charge `RuntimeCosts::DepositEvent` first, as the ERC-20 precompile does in its [`deposit_event`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/assets/precompiles/src/lib.rs#L249-L259) helper.
+Other methods on the environment, defined by the [`PrecompileExt`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/exec.rs#L313) trait (exported as `Ext`), include `to_account_id` to convert an `H160` address to an account ID, `balance_of`, `block_number`, `now`, and `deposit_event` to emit an Ethereum log. `deposit_event` takes the topics as a `ContractLogTopics`, a bounded vector of at most four `H256` topics, so convert your topic list with `ContractLogTopics::try_from`. When you emit a log, charge `RuntimeCosts::DepositEvent` first, as the ERC-20 precompile does in its [`deposit_event`](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/assets/precompiles/src/lib.rs#L419-L431) helper.
 
 ### Test the Precompile
 
@@ -249,7 +249,7 @@ runtime-benchmarks = [
 ]
 ```
 
-Then add the type to the `Precompiles` tuple in your `pallet_revive::Config` implementation. The [Asset Hub Westend runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1398-L1409) registers its precompiles the same way:
+Then add the type to the `Precompiles` tuple in your `pallet_revive::Config` implementation. The [Asset Hub Westend runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1523-L1534) registers its precompiles the same way:
 
 ```rust title="runtime/src/lib.rs"
 impl pallet_revive::Config for Runtime {

@@ -96,6 +96,8 @@ chmod +x polkadot polkadot-prepare-worker polkadot-execute-worker
 ```
 
 !!! tip
+    The commands above download the Linux x86-64 binaries. For Linux on ARM64, append `-aarch64-unknown-linux-gnu` to each file name, for example `polkadot-aarch64-unknown-linux-gnu` and `polkadot-aarch64-unknown-linux-gnu.asc`.
+
     Pre-built binaries may not work on your architecture or Linux distribution. An error like `cannot execute binary file: Exec format error` means the binary is incompatible with your system. Use [Docker](#install-with-docker) or [build from source](#build-from-source) instead.
 
 ### Install with APT
@@ -140,7 +142,7 @@ docker run -p 9944:9944 -p 9615:9615 \
   --prometheus-external
 ```
 
-On Apple silicon, add `--platform linux/amd64` after `docker run`.
+The image is published for `linux/amd64` and `linux/arm64`, so Docker pulls the variant that matches your machine, including Apple silicon.
 
 ### Install with Ansible
 

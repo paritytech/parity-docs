@@ -143,6 +143,7 @@ To keep only the latest 256 blocks in memory:
 |:------:|:-----------:|:-------:|
 | `--node-rpc-url` | WebSocket URL of the node to connect to | `ws://127.0.0.1:9944` |
 | `--eth-pruning` | Receipt storage mode: `archive` or a number of blocks to keep in memory | `archive` |
+| `--historical-sync-max-blocks-per-sec` | Maximum number of blocks synced per second while the adapter syncs historical blocks. Requires `--eth-pruning archive` | No limit |
 | `--allow-unprotected-txs` | Accept transactions without a chain ID, which the adapter rejects by default | Disabled |
 | `--dev` | Development mode, as described in [Run the Adapter Against a Local Node](#run-the-adapter-against-a-local-node) | Disabled |
 | `-d`, `--base-path` | Directory for the `eth-rpc.db` database | Platform default, or a temporary directory with `--dev` |
@@ -194,7 +195,7 @@ The adapter also applies `--rpc-max-request-size` and `--rpc-max-response-size` 
 
 The adapter's source documents the following points that matter outside local development:
 
-- **Archive node**: The default `archive` pruning mode syncs all historical blocks and requires the node to be an archive node. Against a pruned node, consider `--eth-pruning=<N>`, which keeps only recent blocks.
+- **Archive node**: The default `archive` pruning mode syncs all historical blocks and requires the node to be an archive node. Against a pruned node, consider `--eth-pruning=<N>`, which keeps only recent blocks. To limit the load the initial historical sync puts on the node, set `--historical-sync-max-blocks-per-sec`.
 - **Public exposure**: By default, the adapter listens only on localhost. The `--rpc-external` option warns that not all RPC methods are safe to expose publicly and recommends placing an RPC proxy server in front of the endpoint to filter methods.
 - **Persistent storage**: Set `--base-path` to a persistent directory so the receipt database survives restarts.
 - **Unprotected transactions**: Leave `--allow-unprotected-txs` disabled unless you need to accept transactions signed without a chain ID ([EIP-155](https://eips.ethereum.org/EIPS/eip-155) replay protection).

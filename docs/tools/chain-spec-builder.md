@@ -34,6 +34,8 @@ Download the pre-built `chain-spec-builder` binary from the [Polkadot SDK releas
     sudo mv chain-spec-builder /usr/local/bin/
     ```
 
+On Linux ARM64, download `chain-spec-builder-aarch64-unknown-linux-gnu` instead.
+
 Alternatively, install it from source with `cargo`. The binary is published on crates.io as [`staging-chain-spec-builder`](https://crates.io/crates/staging-chain-spec-builder) because of a name conflict, and the installed command is still `chain-spec-builder`:
 
 ```bash
@@ -72,8 +74,9 @@ The tool provides the following subcommands:
 | `convert-to-raw` | Converts a plain chain spec into raw format. |
 | `update-code` | Replaces the runtime code stored in a chain spec. Supports plain and raw chain specs. |
 | `add-code-substitute` | Adds an entry to the chain spec's `codeSubstitute` object so that nodes use the given runtime code from a given block height. |
+| `bootnodes` | Lists, adds, or removes the boot nodes of an existing chain spec. |
 
-Commands that produce a chain spec (`create`, `convert-to-raw`, `update-code`, and `add-code-substitute`) never modify their input file in place. They write the result to the `-c` path.
+Commands that produce a chain spec (`create`, `convert-to-raw`, `update-code`, `add-code-substitute`, `bootnodes add`, and `bootnodes remove`) never modify their input file in place. They write the result to the `-c` path.
 
 ## Create a Chain Spec
 
@@ -222,6 +225,29 @@ The following subcommands modify the runtime code in a chain spec and write the 
     ```
 
     A code substitute tells nodes to use the given runtime code at the given block height. It is meant for recovering a chain that cannot produce blocks because of a runtime bug. For a parachain, the validation code registered on the relay chain must also be updated, or the relay chain rejects blocks built with the substituted runtime.
+
+## Manage Boot Nodes
+
+The `bootnodes` subcommand edits the `bootNodes` array of an existing chain spec, so you can distribute a chain spec with the addresses of your network's nodes. It works with plain and raw chain specs. Each boot node is a multiaddress that ends with the node's peer ID, for example `/ip4/127.0.0.1/tcp/30333/p2p/INSERT_PEER_ID`.
+
+- List the boot nodes of a chain spec:
+
+    ```bash
+    chain-spec-builder bootnodes list chain_spec.json
+    ```
+
+- Append one or more boot nodes, writing the result to the `-c` path:
+
+    ```bash
+    chain-spec-builder -c updated_chain_spec.json bootnodes add chain_spec.json \
+    INSERT_MULTIADDR
+    ```
+
+- Remove specific boot nodes, or all of them with `--all`:
+
+    ```bash
+    chain-spec-builder -c updated_chain_spec.json bootnodes remove chain_spec.json --all
+    ```
 
 ## Use the Chain Spec
 

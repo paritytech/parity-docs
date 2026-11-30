@@ -238,6 +238,8 @@ function weightLeft() external view returns (uint64 refTime, uint64 proofSize);
 - **`refTime`**: Remaining reference time (computational cycles).
 - **`proofSize`**: Remaining proof size allowance (storage proof bytes).
 
+Nested calls follow the [EIP-150](https://eips.ethereum.org/EIPS/eip-150) 63/64 rule: a call passes at most 63/64 of the remaining weight to the callee, and the caller keeps the rest. Because a call to the System precompile is a nested call, `weightLeft()` reports the weight available to the precompile call, which excludes the share the calling contract keeps.
+
 **Example usage:**
 
 ```solidity

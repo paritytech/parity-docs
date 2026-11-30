@@ -60,7 +60,7 @@ The following steps add `pallet-migrations` to a runtime built on the [parachain
 2. Configure the pallet. The following configuration from `kitchensink-runtime` dedicates up to 80% of the maximum block weight to migrations:
 
     ```rust title="runtime/src/configs/mod.rs"
-    --8<-- 'https://raw.githubusercontent.com/paritytech/polkadot-sdk/refs/tags/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs:2410:2427'
+    --8<-- 'https://raw.githubusercontent.com/paritytech/polkadot-sdk/refs/tags/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs:2421:2438'
     ```
 
     The `Migrations` type is set to `()` here, and `FailedMigrationHandler` is set to `FreezeChainOnFailedMigration`, which you should review before you deploy, as described in [Handle Failures](#handle-failures). You replace `Migrations` with your migrations in [Register the Migration](#register-the-migration). With the `runtime-benchmarks` feature, `pallet-migrations` requires the mocked migrations shown so that its benchmarks succeed.

@@ -90,7 +90,7 @@ These resources can also be limited when making cross-contract calls, which is e
 - **Semantic differences**: `gas_limit` and `ref_time_limit` are not semantically identical; blindly passing EVM gas as `ref_time_limit` can lead to unexpected behavior.
 - **Incomplete protection**: The other two resources (`proof_size` and `storage_deposit`) would remain uncapped anyway, making it insufficient to prevent malicious callees from performing DOS attacks.
 
-When resources are "uncapped" in cross-contract calls, they remain constrained by transaction-specified limits, preventing abuse of the transaction signer.
+When resources are "uncapped" in cross-contract calls, they remain constrained by transaction-specified limits, preventing abuse of the transaction signer. As on Ethereum since [EIP-150](https://eips.ethereum.org/EIPS/eip-150), a nested call receives at most 63/64 of the caller's remaining weight, so the caller keeps some weight to finish its own execution after the call returns.
 
 !!! note
     The runtime will provide a special precompile, allowing cross-contract calls with limits specified for all weight dimensions in the future.
