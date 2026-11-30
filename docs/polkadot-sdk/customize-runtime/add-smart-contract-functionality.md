@@ -44,8 +44,8 @@ To try `pallet-revive` and the adapter locally before integrating them into your
 
 The Polkadot SDK repository includes runtimes that configure `pallet-revive`, which you can use as a starting point for your own `Config` implementation:
 
-- **Asset Hub Westend runtime**: See the [`pallet_revive::Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1387-L1435) for a parachain configuration that exposes asset, XCM, and asset conversion precompiles.
-- **Kitchensink runtime**: See the [`pallet_revive::Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1556-L1590) in the Substrate node runtime used by the [kitchensink node](/polkadot-sdk/install-polkadot-sdk.md#optional-run-the-kitchensink-node).
+- **Asset Hub Westend runtime**: See the [`pallet_revive::Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1512-L1566) for a parachain configuration that exposes asset, XCM, and asset conversion precompiles.
+- **Kitchensink runtime**: See the [`pallet_revive::Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1561-L1599) in the Substrate node runtime used by the [kitchensink node](/polkadot-sdk/install-polkadot-sdk.md#optional-run-the-kitchensink-node).
 
 !!! note
     Line ranges refer to the Polkadot SDK version `{{dependencies.repositories.polkadot_sdk.version}}`. If the links point to the wrong lines in a later version, search the file for `impl pallet_revive::Config for Runtime`.

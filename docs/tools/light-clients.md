@@ -190,7 +190,7 @@ To connect to a local Zombienet network:
 
 1. Start the network as described in [Spawn a Network](/tools/zombienet.md#spawn-a-network).
 2. Copy the relay chain's raw chain spec, and the parachain's if you need one, from the directory where Zombienet writes network files (set it with `--dir`). The Zombienet CLI names them after the chain, for example `rococo-local-raw.json` for the relay chain and `100-rococo-local-raw.json` for parachain 100.
-3. Call `system_localListenAddresses` on one or more nodes of each chain and put the `127.0.0.1` addresses into the `bootNodes` array of the matching spec. For a browser, use nodes that listen on WebSocket or WebRTC.
+3. Call `system_localListenAddresses` on one or more nodes of each chain and put the `127.0.0.1` addresses into the `bootNodes` array of the matching spec, for example with [`chain-spec-builder bootnodes add`](/tools/chain-spec-builder.md#manage-boot-nodes). For a browser, use nodes that listen on WebSocket or WebRTC.
 4. In the parachain spec, check that `para_id` holds the parachain's ID. Zombienet can write it as `null`, which smoldot rejects.
 5. Pass the specs to smoldot or Substrate Connect as shown in the previous sections.
 

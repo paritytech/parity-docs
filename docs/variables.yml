@@ -3,12 +3,12 @@ dependencies:
   repositories:
     zombienet:
       repository_url: https://github.com/paritytech/zombienet
-      version: v1.3.140
+      version: v1.3.141
       architecture: macos-arm64
     polkadot_sdk:
       repository_url: https://github.com/paritytech/polkadot-sdk
-      version: polkadot-stable2609-2
-      docker_image_version: stable2609-2
+      version: polkadot-stable2611
+      docker_image_version: stable2611
     dotns:
       repository_url: https://github.com/paritytech/dotns
       version: v1.1.0
@@ -34,24 +34,24 @@ dependencies:
       version: 0.3.0
     pallet_revive_uapi:
       name: pallet-revive-uapi
-      version: 0.15.7
+      version: 0.15.8
       ignore_updates: true
     polkavm:
       name: polkavm
-      version: 0.35.0
+      version: 0.38.0
       ignore_updates: true
     smoldot_light:
       name: smoldot-light
       version: 5.0.0
     subxt:
       name: subxt
-      version: 0.50.1
+      version: 0.51.1
     subxt_cli:
       name: subxt-cli
-      version: 0.50.1
+      version: 0.51.1
     subxt_signer:
       name: subxt-signer
-      version: 0.50.1
+      version: 0.51.1
     tokio:
       name: tokio
       version: 1.44.2
@@ -62,25 +62,25 @@ dependencies:
     xcm_simulator:
       name: xcm-simulator
       # Matches the crate version shipped in polkadot_sdk.version; update it with the SDK.
-      version: 32.0.0
+      version: 33.0.0
       ignore_updates: true
     xcm_emulator:
       name: xcm-emulator
       # Matches the crate version shipped in polkadot_sdk.version; update it with the SDK.
-      version: 0.38.0
+      version: 0.39.0
       ignore_updates: true
     emulated_integration_tests_common:
       name: emulated-integration-tests-common
       # Matches the crate version shipped in polkadot_sdk.version; update it with the SDK.
-      version: 43.0.0
+      version: 44.0.0
       ignore_updates: true
     zombienet_sdk:
       name: zombienet-sdk
-      version: 0.7.2
+      version: 0.7.3
     polkadot_omni_node:
       name: polkadot-omni-node
       # Matches the crate version shipped in polkadot_sdk.version; update it with the SDK.
-      version: 0.25.0
+      version: 0.26.0
       ignore_updates: true
   javascript_packages:
     smoldot:

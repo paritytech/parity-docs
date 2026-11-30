@@ -82,7 +82,7 @@ How you add the dependency depends on how your runtime imports Polkadot SDK crat
 
 `pallet-revive` maps Ethereum gas to Polkadot SDK weight and fees, and this mapping depends on the fee structure. The pallet supports only one [`WeightToFee`](https://paritytech.github.io/polkadot-sdk/master/pallet_revive/evm/fees/struct.BlockRatioFee.html) implementation for `pallet_transaction_payment`: `BlockRatioFee`, which enforces a ratio between `ref_time` and `proof_size` fees that matches their distribution in the block limits.
 
-Set `WeightToFee` in your `pallet_transaction_payment::Config` implementation. The [kitchensink runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L609-L613) uses:
+Set `WeightToFee` in your `pallet_transaction_payment::Config` implementation. The [kitchensink runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L614-L618) uses:
 
 ```rust title="runtime/src/lib.rs"
 impl pallet_transaction_payment::Config for Runtime {
@@ -156,11 +156,11 @@ The `eth-rpc` adapter submits Ethereum transactions to the chain through the `et
         pallet_revive::evm::runtime::UncheckedExtrinsic<Address, Signature, EthExtraImpl>;
     ```
 
-If your runtime already uses a wrapping extension, such as `cumulus_pallet_weight_reclaim::StorageWeightReclaim` in a parachain, keep it and add `SetOrigin` inside the wrapped tuple. The [Asset Hub Westend runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1762-L1818) shows this pattern.
+If your runtime already uses a wrapping extension, such as `cumulus_pallet_weight_reclaim::StorageWeightReclaim` in a parachain, keep it and add `SetOrigin` inside the wrapped tuple. The [Asset Hub Westend runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1895-L1951) shows this pattern.
 
 ## Implement the Config Trait
 
-Implement [`pallet_revive::Config`](https://paritytech.github.io/polkadot-sdk/master/pallet_revive/pallet/trait.Config.html) for your runtime. The following implementation combines the kitchensink runtime's [deposit parameters](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1504-L1512) and [`Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1556-L1590), with its precompiles removed. `deposit` is a helper in the kitchensink runtime that prices storage items and bytes in the native token; use your runtime's equivalent.
+Implement [`pallet_revive::Config`](https://paritytech.github.io/polkadot-sdk/master/pallet_revive/pallet/trait.Config.html) for your runtime. The following implementation combines the kitchensink runtime's [deposit parameters](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1509-L1517) and [`Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1561-L1599), with its precompiles removed. `deposit` is a helper in the kitchensink runtime that prices storage items and bytes in the native token; use your runtime's equivalent.
 
 ```rust title="runtime/src/lib.rs"
 parameter_types! {
@@ -200,22 +200,23 @@ impl pallet_revive::Config for Runtime {
     type AutoMap = ConstBool<false>;
     type GasScale = ConstU32<1000>;
     type OnBurn = ();
+    type MaxOutsideFrameLogs = ConstU32<2048>;
     type Deposit = ();
 }
 ```
 
-The `Config` items fall into the following groups. For the full description of each item, see the [`Config` trait source](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/lib.rs#L176-L400).
+The `Config` items fall into the following groups. For the full description of each item, see the [`Config` trait source](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/src/lib.rs#L188-L423).
 
 - **Runtime types**: `RuntimeEvent`, `RuntimeCall`, `RuntimeOrigin`, and `RuntimeHoldReason` link the pallet to the runtime's aggregated types.
 - **Currency and time**: `Currency` is the fungible token that pays fees and holds contract balances, `Balance` is its balance type, and `Time` supplies timestamps to contracts.
 - **Storage deposits**: `DepositPerByte`, `DepositPerItem`, and `DepositPerChildTrieItem` set what callers pay for storage. `CodeHashLockupDepositPercent` sets the share of the code deposit held when a contract is instantiated from a code hash. `Deposit` selects the payment backend for deposits; `()` always uses the native currency.
-- **Ethereum compatibility**: `ChainId` is the chain ID reported to Ethereum tools. `NativeToEthRatio` is the ratio between the decimal representation of the native token and ETH's 18 decimals. `FeeInfo` must be `pallet_revive::evm::fees::Info` in a production runtime. `AddressMapper` maps between native accounts and Ethereum addresses, and must be `AccountId32Mapper` or `H160Mapper`.
+- **Ethereum compatibility**: `ChainId` is the chain ID reported to Ethereum tools. `NativeToEthRatio` is the ratio between the decimal representation of the native token and ETH's 18 decimals. `FeeInfo` must be `pallet_revive::evm::fees::Info` in a production runtime. `AddressMapper` maps between native accounts and Ethereum addresses, and must be `AccountId32Mapper` or `H160Mapper`. `MaxOutsideFrameLogs` caps how many logs emitted outside any Ethereum transaction, for example by pallets that mirror balance changes as ERC-20 logs, the pallet buffers per block for that block's synthetic transaction; `0` turns the buffer off.
 - **Gas and weight**: `GasScale` scales the gas price and gas estimates, so that gas costs are closer to standard EVM values, and cannot be `0`. `MaxEthExtrinsicWeight` caps the weight of `eth_transact` extrinsics as a fraction of the maximum extrinsic weight.
 - **Code and origins**: `AllowEVMBytecode` allows EVM bytecode to be uploaded and instantiated, in addition to PVM bytecode. `UploadOrigin` and `InstantiateOrigin` control who can upload and instantiate contracts; `EnsureSigned` allows anyone.
 - **Memory**: `RuntimeMemory` and `PVFMemory` are the memory available to the runtime and to the PoV validation function. The pallet's integrity test uses them to check that the runtime has enough memory.
 - **Other**: `Precompiles` registers additional precompiles, `FindAuthor` finds the block author, `WeightInfo` provides benchmarked weights, `OnBurn` receives native currency burned through gas rounding, `DebugEnabled` enables debug settings such as unlimited contract size, and `AutoMap` enables automatic account mapping.
 
-The Asset Hub Westend runtime differs from this configuration in several items. For example, it registers asset, XCM, asset conversion, and vesting precompiles, sets `AutoMap` to `true`, and uses a different chain ID. See its [`Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1379-L1435).
+The Asset Hub Westend runtime differs from this configuration in several items. For example, it registers asset, XCM, asset conversion, and vesting precompiles, sets `AutoMap` to `true`, and uses a different chain ID. See its [`Config` implementation](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1488-L1566).
 
 !!! note
     The Revive dev runtime uses `#[derive_impl(pallet_revive::config_preludes::TestDefaultConfig)]` to fill in most items. That prelude provides default configurations for testing environments, for example, `WeightInfo = ()` and `FeeInfo = ()`. Set every item explicitly in a production runtime, as the kitchensink and Asset Hub Westend runtimes do.
@@ -255,7 +256,7 @@ Add `pallet-revive` to your runtime under the name `Revive`. The runtime API mac
 
 === "construct_runtime macro"
 
-    The [Asset Hub Westend runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1704) declares the pallet as follows. Use a pallet index that is unused in your runtime.
+    The [Asset Hub Westend runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/cumulus/parachains/runtimes/assets/asset-hub-westend/src/lib.rs#L1837) declares the pallet as follows. Use a pallet index that is unused in your runtime.
 
     ```rust title="runtime/src/lib.rs"
     construct_runtime!(
@@ -277,7 +278,7 @@ Replace `impl_runtime_apis!` with this macro and pass four parameters before you
 - **`Executive`**: The runtime's `Executive` type.
 - **`EthExtraImpl`**: Your `EthExtra` implementation.
 
-The [Revive dev runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/dev-node/runtime/src/lib.rs#L376-L497) uses it as follows:
+The [Revive dev runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/frame/revive/dev-node/runtime/src/lib.rs#L374-L495) uses it as follows:
 
 ```rust title="runtime/src/apis.rs"
 pallet_revive::impl_runtime_apis_plus_revive_traits!(
@@ -303,7 +304,7 @@ Keep all the runtime API implementations you already have inside the macro call;
 
 `pallet-revive` includes the standard Ethereum precompiles and its own system precompiles. To expose more runtime functionality to contracts, pass a tuple of types that implement the [`Precompile`](https://paritytech.github.io/polkadot-sdk/master/pallet_revive/precompiles/trait.Precompile.html) trait to `Config::Precompiles`. The type is usually provided by another pallet. To write your own, see [Write a Custom Precompile](/smart-contracts/precompiles/custom-precompiles.md).
 
-For example, the [kitchensink runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1567-L1571) registers ERC-20 precompiles for two instances of the Assets pallet and a vesting precompile:
+For example, the [kitchensink runtime](https://github.com/paritytech/polkadot-sdk/blob/{{dependencies.repositories.polkadot_sdk.version}}/substrate/bin/node/runtime/src/lib.rs#L1572-L1576) registers ERC-20 precompiles for two instances of the Assets pallet and a vesting precompile:
 
 ```rust title="runtime/src/lib.rs"
 use pallet_assets_precompiles::{InlineIdConfig, ERC20};
