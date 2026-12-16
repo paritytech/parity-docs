@@ -10,6 +10,8 @@ categories: Apps, Reference
 
 A name registered on the public path pays a refundable deposit. The deposit is not a purchase price, and no part of it is routed to a treasury: it sits in the escrow contract while the name is held, and it returns to the holder when the name is given up. See [PopRules and Pricing](/apps/reference/infrastructure/dotns/poprules-pricing.md) for which names pay a deposit and what it costs.
 
+A name registered for another account, with `register domain --owner`, holds the same deposit on dotNS protocol release `2.0.1` or later. On earlier releases it holds a zero-amount position.
+
 Escrow is also the route by which a name leaves its holder and returns to circulation. This page documents that lifecycle, the two clocks that bound it, and what happens to the deposit when a name changes hands.
 
 Only a name registered on the public path has an escrow position. A device or personhood name is issued through the personhood gateway, carries no deposit, and cannot be transferred, so none of the operations here apply to it.
@@ -29,11 +31,15 @@ Four operations move a name and its deposit through escrow. The holder drives al
 
 `release(tokenId)` moves the name into escrow custody. It starts two independent clocks: a withdrawal cooldown, which gates when the deposit can be taken back, and a redeem window, which gates how long the holder can change their mind.
 
+On a network running dotNS protocol release `2.0.1` or later, releasing also clears the name's records and subnames: its address, `contenthash`, text records, and every subname under it. The CLI warns before it releases a name on such a network.
+
 Releasing is not a sale, and it costs nothing beyond gas. A transfer into or out of escrow is exempt from the transfer fee. See [Name Transfers](/apps/reference/infrastructure/dotns/transfer.md).
 
 ### Redeem
 
-`redeem(tokenId)` is the undo. While the redeem window is open, and only while the deposit has not been withdrawn, the releasing holder takes the name back. No value moves, because the deposit never left escrow.
+`redeem(tokenId)` takes a released name back. While the redeem window is open, and only while the deposit has not been withdrawn, the releasing holder takes the name back. No value moves, because the deposit never left escrow.
+
+On release `2.0.1` or later, redeeming does not restore the records and subnames the release cleared. Set them again after redeeming the name.
 
 Withdrawing a funded deposit forecloses this. Once `withdraw` has paid one out, the name cannot be redeemed even if the redeem window is still open.
 

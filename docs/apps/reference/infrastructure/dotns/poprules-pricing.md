@@ -75,7 +75,7 @@ The reservation is not automatic on a public registration, which reserves no ste
 
 A reserved stem is closed to the public path. While the reservation holds, no account can register it there, the account it is reserved for included, and that account takes it through the gateway claim. A gateway reservation or claim on the stem clears up to four expired or emptied reservations from the front of its queue. `expireReservation(label)` on the PoP controller clears every one in front of the first active reservation in a single call, and the CLI runs it as `dotns pop expire`.
 
-Two clocks limit the reservation. The queue on the PoP controller applies its own duration, which governance can configure, and `PopRules` holds the slot for at most 12 weeks. An expired reservation keeps the stem closed until a call clears it from the queue or the `PopRules` slot lapses. The stem then becomes available again on whatever path its length allows.
+Two clocks limit the reservation. The queue on the PoP controller applies its own duration, which governance can configure, and `PopRules` holds the slot for at most 12 weeks. An expired reservation keeps the stem closed until a call clears it from the queue or the `PopRules` slot lapses. Clearing stops at the first active reservation, and `PopRules` then reserves the stem for that account, so a clear opens the stem only when it empties the queue. A lapsed `PopRules` slot also opens it, but clearing expired reservations ahead of an active one closes it again. Once open, the stem is available on whatever path its length allows. `dotns pop queue` shows what clearing a stem's queue would do.
 
 ## Where to Go Next
 
