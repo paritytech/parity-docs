@@ -8,13 +8,11 @@ categories: Apps, Reference
 
 ## Introduction
 
-A name registered on the public path pays a refundable deposit. The deposit is not a purchase price, and no part of it is routed to a treasury: it sits in the escrow contract while the name is held, and it returns to the holder when the name is given up. See [PopRules and Pricing](/apps/reference/infrastructure/dotns/poprules-pricing.md) for which names pay a deposit and what it costs.
-
-A name registered for another account, with `register domain --owner`, holds the same deposit on dotNS protocol release `2.0.1` or later. On earlier releases it holds a zero-amount position.
+A name registered on the public path pays a refundable deposit. The deposit is not a purchase price, and no part of it is routed to a treasury: it sits in the escrow contract while the name is held, and it returns to the holder when the name is given up. The deposit belongs to the name's owner whoever paid for the registration, so an account that pays for another account's name, with `register domain --owner`, gives that owner the deposit. See [PopRules and Pricing](/apps/reference/infrastructure/dotns/poprules-pricing.md) for which names pay a deposit and what it costs.
 
 Escrow is also the route by which a name leaves its holder and returns to circulation. This page documents that lifecycle, the two clocks that bound it, and what happens to the deposit when a name changes hands.
 
-Only a name registered on the public path has an escrow position. A device or personhood name is issued through the personhood gateway, carries no deposit, and cannot be transferred, so none of the operations here apply to it.
+A name registered on the public path has a funded escrow position. A name minted on the reserved path has a position with no deposit, so it moves through release, redeem, and reclaim with nothing to withdraw. A device or personhood name is issued through the personhood gateway, has no position, and cannot be transferred, so none of the operations here apply to it.
 
 ## The Lifecycle
 
@@ -31,21 +29,22 @@ Four operations move a name and its deposit through escrow. The holder drives al
 
 `release(tokenId)` moves the name into escrow custody. It starts two independent clocks: a withdrawal cooldown, which gates when the deposit can be taken back, and a redeem window, which gates how long the holder can change their mind.
 
-On a network running dotNS protocol release `2.0.1` or later, releasing also clears the name's records and subnames: its address, `contenthash`, text records, and every subname under it. The CLI warns before it releases a name on such a network.
+Releasing is not a sale, and it costs nothing beyond gas.
 
-Releasing is not a sale, and it costs nothing beyond gas. A transfer into or out of escrow is exempt from the transfer fee. See [Name Transfers](/apps/reference/infrastructure/dotns/transfer.md).
+Releasing gives up the name's records and subnames along with the name. The moment the escrow takes custody, the address, `contenthash`, and text records read as unset, and every subname beneath the name stops resolving. Whoever holds the name next starts clean. The CLI warns before it releases a name.
+
+!!! tip "Recover storage deposits before releasing"
+    Releasing deletes the address and `contenthash` and returns their storage deposit. It only hides text records and subnames, so their storage deposit stays locked. To recover it, delete the text records and the subnames, deepest first, before releasing the name.
 
 ### Redeem
 
-`redeem(tokenId)` takes a released name back. While the redeem window is open, and only while the deposit has not been withdrawn, the releasing holder takes the name back. No value moves, because the deposit never left escrow.
-
-On release `2.0.1` or later, redeeming does not restore the records and subnames the release cleared. Set them again after redeeming the name.
+`redeem(tokenId)` takes a released name back. It is open to the releasing holder while the redeem window is open, and only while the deposit has not been withdrawn. No value moves, because the deposit never left escrow. Redeeming undoes the release of the name only: the records and subnames cleared at release do not come back, so set them again after redeeming the name.
 
 Withdrawing a funded deposit forecloses this. Once `withdraw` has paid one out, the name cannot be redeemed even if the redeem window is still open.
 
 ### Withdraw
 
-`withdraw(tokenId)` credits the refundable deposit to the holder's pull-payment balance once the withdrawal cooldown has elapsed. It does not send funds. A second call, `claimWithdrawal()`, pulls the credited balance into the holder's account.
+`withdraw(tokenId)` credits the refundable deposit to the holder's pull-payment balance once the withdrawal cooldown has elapsed. It does not send funds. A second call, `claimWithdrawal()`, pulls the credited balance into the holder's account, and `claimWithdrawalTo(recipient)`, a direct contract call with no CLI command, sends it to an address the holder names, which is how a contract that rejects incoming value collects its balance.
 
 The two-step shape is the standard pull-payment pattern: crediting a balance cannot fail on the recipient's side, so a holder that cannot accept a direct transfer does not block the operation.
 
@@ -53,13 +52,21 @@ The two-step shape is the standard pull-payment pattern: crediting a balance can
 
 `reclaim(tokenId, newOwner)` is the only operation a holder does not drive. The controller calls it once the redeem window has elapsed, handing the name to a new registrant and settling any outstanding deposit to the previous holder's balance.
 
-A holder who releases a name and never returns therefore keeps the value: the deposit lands in their pull-payment balance whether or not they were present when the name recycled. Reclaim also resets the name's resolver pointer, so the new registrant does not inherit the previous holder's records.
+A holder who releases a name and never returns therefore keeps the value: the deposit lands in their pull-payment balance whether or not they were present when the name recycled. The name arrives as release left it, with no records and no subnames, so the new registrant inherits nothing from the previous holder.
 
 ## Deposits and Transfers
 
 The deposit is bound to the name rather than to the account that paid it. On every transfer the escrow rebinds the refund recipient to the new holder, and nothing is refunded at transfer time. A buyer who later releases the name withdraws the deposit the seller originally paid.
 
 A transfer therefore settles nothing between the two accounts. If the parties intend the buyer to compensate the seller for the deposit, that is a separate payment, and dotNS does not mediate it.
+
+## Revocation
+
+A governance revocation ends a name's escrow position without the lifecycle above. Any deposit the position still holds is credited to the holder's pull-payment balance, claimable at once through `claimWithdrawal()`, and a deposit already withdrawn is not credited again. The position is then removed, so a released name loses its redeem window and the name is available again immediately. See [Governance](/apps/reference/infrastructure/dotns/architecture.md#governance).
+
+## Protocol Fees
+
+Besides the deposits, the escrow of an instance upgraded from an earlier release can hold a protocol fee balance, left from the transfer fees and cross-payer charges those releases collected. The contracts add nothing to it, deposits and pending withdrawals are outside it, and only a Root call to `withdrawProtocolFees` can spend it.
 
 ## Where to Go Next
 
@@ -69,7 +76,7 @@ A transfer therefore settles nothing between the two accounts. If the parties in
 
     ---
 
-    Which names can move, the two conditions that trigger a transfer fee, and why an escrow move is always exempt.
+    Which names can move, why every transfer is free, and what the new owner inherits.
 
     [:octicons-arrow-right-24: Reference](/apps/reference/infrastructure/dotns/transfer.md)
 
