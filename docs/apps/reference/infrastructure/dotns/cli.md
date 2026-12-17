@@ -15,7 +15,7 @@ Names carry the TLD of the deployment the CLI targets, for example `.paseo` on t
 A Product developer building a typical publishing pipeline rarely calls the CLI directly, because the setup track handles the common path. The CLI is the right tool when you need a fine-grained, scriptable interaction (CI publishing, batch operations across multiple names, debugging a registration failure).
 
 !!! info "CLI version"
-    This page targets `@parity/dotns-cli` `{{ dependencies.javascript_packages.dotns_cli.version }}`, which supports dotNS protocol releases `0.8.0`, `1.0.0`, and `1.1.0`. Before it reads or signs, the CLI checks the protocol release the network declares, and it refuses a network that declares any other release, or declares none. Set `DOTNS_SKIP_VERSION_CHECK=1` to skip the check. The CLI is in active development and breaking changes between versions are expected.
+    This page targets `@parity/dotns-cli` `{{ dependencies.javascript_packages.dotns_cli.version }}`, which supports dotNS protocol releases `1.0.0`, `1.1.0`, and `2.0.1`. Before it reads or signs, the CLI checks the protocol release the network declares, and it refuses a network that declares any other release, declares none, or whose declaration cannot be read. Set `DOTNS_SKIP_VERSION_CHECK=1` to skip the check. Commands whose behavior differs between the supported releases, such as registration, transfers, and escrow release, still refuse such a network. The CLI is in active development and breaking changes between versions are expected.
 
 ## Command Families
 
@@ -96,7 +96,7 @@ The table lists every command in `{{ dependencies.javascript_packages.dotns_cli.
 
 The package also exports the operations the CLI runs as typed functions, from `@parity/dotns-cli/core`. You build a context with `createDotnsContext` from a chain client, an SS58 origin, a `PolkadotSigner` you supply, and an environment; every operation, such as `registerName`, `setContentHash`, or `transferName`, takes that context. Contract addresses come from the bundled stacks, so callers never pass an ABI, address, or calldata.
 
-Unlike the CLI, the functions do not check the network's protocol release on their own: call `checkProtocolVersion(ctx)` once after creating the context. To run against another stack, load it with `loadDotnsStack`, which takes the same link, URL, or file as `--stack`, and compare the chain's genesis hash with the stack's before using it. The [`@parity/dotns-cli` README](https://www.npmjs.com/package/@parity/dotns-cli) has a complete example.
+Unlike the CLI, the functions do not run the upfront protocol release check on their own: call `checkProtocolVersion(ctx)` once after creating the context. Operations whose behavior differs between the supported releases, such as `registerName` and `transferName`, read the declared release themselves and throw on a network that declares none or an unsupported one. To run against another stack, load it with `loadDotnsStack`, which takes the same link, URL, or file as `--stack`, and compare the chain's genesis hash with the stack's before using it. The [`@parity/dotns-cli` README](https://www.npmjs.com/package/@parity/dotns-cli) has a complete example.
 
 ## Where to Go Next
 

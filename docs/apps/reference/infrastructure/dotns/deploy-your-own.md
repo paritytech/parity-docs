@@ -201,7 +201,7 @@ The relay chain values are placeholders. Commands that read the registry, such a
 
 A stack without a Bulletin or People chain entry still runs the other commands; commands that need the missing chain fail and name it. A descriptor file is used as is, without a signature check. `--stack` cannot be combined with `--env`, and `--rpc` changes only the endpoint, not the contract addresses.
 
-Before it reads or signs, the CLI checks the release the instance declares through `protocolVersion()` and refuses an unsupported one; `{{ dependencies.javascript_packages.dotns_cli.version }}` accepts `0.8.0`, `1.0.0`, and `1.1.0`. It also compares the chain's genesis hash with the descriptor. Set `DOTNS_SKIP_VERSION_CHECK=1` or `DOTNS_SKIP_CHAIN_CHECK=1` to skip either check. For the full environment variable list, see the [`@parity/dotns-cli` README](https://www.npmjs.com/package/@parity/dotns-cli).
+Before it reads or signs, the CLI checks the release the instance declares through `protocolVersion()` and refuses an unsupported one; `{{ dependencies.javascript_packages.dotns_cli.version }}` accepts `1.0.0`, `1.1.0`, and `2.0.1`. It also compares the chain's genesis hash with the descriptor. Set `DOTNS_SKIP_VERSION_CHECK=1` or `DOTNS_SKIP_CHAIN_CHECK=1` to skip either check; commands whose behavior differs between the supported releases still refuse an instance that declares an unsupported one. For the full environment variable list, see the [`@parity/dotns-cli` README](https://www.npmjs.com/package/@parity/dotns-cli).
 
 ## Where to Go Next
 

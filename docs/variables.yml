@@ -94,7 +94,7 @@ dependencies:
       version: 1.10.3
     dotns_cli:
       name: '@parity/dotns-cli'
-      version: 2.0.0
+      version: 3.0.1
     polkadot_api:
       name: polkadot-api
       version: 3.3.0
