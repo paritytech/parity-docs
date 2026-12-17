@@ -71,7 +71,7 @@ A revocation is final. It clears the name's records and subnames, removes its es
 
 A revocation does not touch reservations. A reservation on the name's stem keeps the stem closed to the public path until it is claimed, cleared, or evicted.
 
-A revocation does not reach the dotNS gateway pallet either. The pallet keeps its own record of each account's names and each person's alias, so a gateway-issued name is revoked in one governance batch with a gateway pallet call that clears that record. On a runtime whose gateway pallet has no such call, the record stays in place, and a revoked personhood holder cannot be issued another personhood name.
+A revocation does not reach the dotNS gateway pallet either. The pallet keeps its own record of each account's names and each person's alias, and it has no call that clears them. A revoked personhood holder therefore cannot be issued another personhood name through the gateway, under the same account or another one. The revoked name itself is free again, for another account or on the public path.
 
 ## Where to Go Next
 
