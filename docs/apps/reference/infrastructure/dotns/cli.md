@@ -47,6 +47,8 @@ The CLI groups its commands into six families that map onto the dotNS contract r
     - Let another account manage and transfer a name on your behalf, and revoke that delegation.
     - Release a name into escrow, inspect its position, redeem it, withdraw the deposit, and claim it. Releasing clears the name's records and subnames. See [Escrow and Deposits](/apps/reference/infrastructure/dotns/escrow.md).
 
+    These pages describe dotNS protocol release `2.0.1`. On releases `1.0.0` and `1.1.0`, a transfer can carry a fee, and releasing a name leaves its records and subnames in place.
+
 - **Accounts**: Commands that manage the signing account and its on-chain mapping:
 
     - Manage the encrypted keystore the CLI signs with.

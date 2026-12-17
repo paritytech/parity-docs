@@ -33,6 +33,9 @@ Releasing is not a sale, and it costs nothing beyond gas.
 
 Releasing gives up the name's records and subnames along with the name. The moment the escrow takes custody, the address, `contenthash`, and text records read as unset, and every subname beneath the name stops resolving. Whoever holds the name next starts clean. The CLI warns before it releases a name.
 
+!!! tip "Recover storage deposits before releasing"
+    Releasing deletes the address and `contenthash` and returns their storage deposit. It only hides text records and subnames, so their storage deposit stays locked. To recover it, delete the text records and the subnames, deepest first, before releasing the name.
+
 ### Redeem
 
 `redeem(tokenId)` takes a released name back. It is open to the releasing holder while the redeem window is open, and only while the deposit has not been withdrawn. No value moves, because the deposit never left escrow. Redeeming undoes the release of the name only: the records and subnames cleared at release do not come back, so set them again after redeeming the name.

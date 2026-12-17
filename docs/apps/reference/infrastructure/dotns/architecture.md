@@ -47,7 +47,7 @@ A Product developer rarely interacts with the contracts directly: the [CLI](/app
 Two roles administer dotNS:
 
 - **Admin**: Upgrades the contracts, repoints the protocol registry, issues and revokes grants, opens the short-name band, replaces the cost model, withdraws the escrow's protocol fee balance, and revokes names.
-- **Maintainer**: Tunes bounded operational values alongside the admin: the escrow cooldown and redeem window, the reservation duration, and the whitelist's request window, caps, and grant period. Where lowering a value could disrupt something under way, the maintainer can only raise it: always for the reservation duration, the grant period, and the grant batch cap, and while a request window is open for the claimant and reason-length caps. It can lengthen a request window the admin opened and cannot open one.
+- **Maintainer**: Tunes bounded operational values alongside the admin: the escrow cooldown and redeem window, the reservation duration, and the whitelist's request window, caps, and grant period. Where lowering a value could disrupt something under way, the maintainer can only raise it: always for the reservation duration, the grant period, and the grant batch cap, and while a request window is open or scheduled for the claimant and reason-length caps. It can lengthen a request window the admin opened and cannot open one.
 
 The admin is the chain's Root origin. An admin function checks that its caller is Root, and the check passes only for a Root call made to the contract itself, so a contract reached later in the same Root call does not inherit the authority.
 
