@@ -24,7 +24,7 @@ The CLI groups its commands into six families that map onto the dotNS contract r
 - **Registration**: Commands that create a name record:
 
     - Register a name on the public path. Registration checks `PopRules` eligibility for the label and account before it commits, so an ineligible name fails before any transaction is sent.
-    - Register a subname beneath a name you own.
+    - Register a subname beneath a name you own. With `--owner`, the subname goes to another account; a subname that already exists moves to that account and keeps its records.
     - Resume, inspect, or discard a commitment left by an interrupted registration.
     - Register a reserved name with `register domain --governance` once a whitelist grant names it for the owner.
 
@@ -38,6 +38,7 @@ The CLI groups its commands into six families that map onto the dotNS contract r
 
     - Set the `contenthash` to a new CID. This is what a Product owner runs after publishing a new bundle, so the `.dot` name points at the new version.
     - Set text records, and choose the primary name shown for an account.
+    - Show which resolver a name points at, and point a name or a subname at the content resolver. A name's `contenthash` and text records resolve only when it points there. A subname created with `register subname` already does.
     - Look up a name's owner and records, and check an account's personhood status.
     - Show a personhood name's reservation queue, and clear expired reservations from its front. Anyone can clear a queue; see [PopRules and Pricing](/apps/reference/infrastructure/dotns/poprules-pricing.md) for how reservations work.
 
@@ -45,12 +46,14 @@ The CLI groups its commands into six families that map onto the dotNS contract r
 
     - Transfer a name that is not soulbound to another account.
     - Let another account manage and transfer a name on your behalf, and revoke that delegation.
+    - Let another account edit the records on all of your names, without the right to transfer them, and revoke that approval. The approval ends for a name you transfer away.
     - Release a name into escrow, inspect its position, redeem it, withdraw the deposit, and claim it. See [Escrow and Deposits](/apps/reference/infrastructure/dotns/escrow.md).
 
 - **Accounts**: Commands that manage the signing account and its on-chain mapping:
 
     - Manage the encrypted keystore the CLI signs with.
     - Show balances, map a Substrate account to its EVM address, and check a name's governance grant.
+    - Register the signing account for devicehood on the People chain, and follow its place in the devicehood rings. `pop devicehood register` pays a registration fee that is not refundable. Before it asks for confirmation, it dry-runs the registration and stops when the chain would reject it. The account's credential must contain a recovery phrase, because the devicehood key derives from it.
 
 - **Bulletin storage**: Commands that upload a Product bundle to the [Bulletin Chain](/apps/reference/infrastructure/bulletin-chain/index.md) and track what was uploaded, producing the CID a `contenthash` points at.
 
@@ -83,14 +86,25 @@ The table lists every command in `{{ dependencies.javascript_packages.dotns_cli.
 | `lookup` | `name`, `owner-of`, `transfer` | Show a name's records and owner, and transfer a name. |
 | `content` | `view`, `set` | Read and set a name's `contenthash`. |
 | `text` | `view`, `set` | Read and set a name's text records. |
+| `resolver` | `view`, `set` | Show which resolver a name points at, and point a name at the content resolver. |
 | `primary` | `set`, `status` | Set and show the primary name for an account. |
 | `delegate` | `set`, `revoke`, `status`, `records`, `records-status` | Let another account manage a name, or edit records on all of an owner's names. |
 | `escrow` | `status`, `positions`, `release`, `redeem`, `withdraw`, `claim-withdrawal`, `balance`, `refunds list`, `refunds claim`, `refunds claim-batch` | Manage deposits, the release lifecycle, the pull-payment balance, and the time-locked refund ledger. |
-| `pop` | `info` (alias `status`), `queue`, `expire` | Show an account's personhood status and pending names, show a personhood name's reservation queue, and clear expired reservations from it. There is no command to set a tier. |
+| `pop` | `info` (alias `status`), `queue`, `expire`, `devicehood register`, `devicehood status` | Show an account's personhood status and pending names, show a personhood name's reservation queue, and clear expired reservations from it. Register the signing account for devicehood and show its registration. There is no command to set a tier. |
 | `store` | `claim`, `info`, `list`, `names`, `cids`, `get`, `set`, `delete`, `sync` | Manage the account's User Store and the names in its label store. |
 | `account` | `address`, `info`, `map`, `is-mapped`, `grant` | Show account details and balances, map a Substrate account to its EVM address, and show a name's governance grant. |
 | `auth` | `set`, `list`, `use`, `remove`, `clear` | Manage the encrypted keystore. |
 | `bulletin` | `authorize`, `refresh`, `upload`, `status`, `history`, `history:remove`, `history:clear`, `verify` | Upload content to the Bulletin Chain and track the uploads. |
+
+## Names Owned by a Multisig
+
+A multisig can own a name and its subnames while a deployer account, for example a CI key, publishes content and records on them. A leaked deployer key then allows record writes only, and one revocation by the multisig ends that. Use `delegate records` for the deployer. A delegate set with `delegate set` can also transfer the name.
+
+1. As the current owner, point the name at the content resolver with `resolver set`, give each subname to the multisig with `register subname --owner`, and transfer the name to the multisig with `lookup transfer`. A subname keeps its owner when its parent is transferred, so run `register subname --owner` for every subname the deployer already owns.
+2. Run `delegate records <deployer> --dry-run --owner <multisig>`. The command signs nothing: it prints the approval as call data, which you submit as the call of a multisig proposal. The dry run executes from the multisig account, so that account needs funds for the approval's storage deposit.
+3. Check the approval with `delegate records-status <deployer> --owner <multisig>`.
+
+To revoke the deployer, add `--revoke` to the command in step 2 and submit the printed call the same way.
 
 ## Use the CLI from TypeScript
 
